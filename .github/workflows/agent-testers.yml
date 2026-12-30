@@ -290,7 +290,8 @@ jobs:
           echo "$RUNNER_TEMP/opencode" >> "$GITHUB_PATH"
           # Repository variable OPENCODE_BIN=nitro runs the same harness with Nitro Code instead of OpenCode
           if [ "${{ vars.OPENCODE_BIN }}" = "nitro" ]; then
-            NITRO_INSTALL_DIR="$RUNNER_TEMP/nitro" sh -c 'curl -fsSL https://nitro-code.web.app/install.sh | sh' >/dev/null
+            # NITRO_VERSION pins a build (e.g. a pre-release made from a branch); empty installs the latest release.
+            NITRO_VERSION="${{ vars.NITRO_VERSION }}" NITRO_INSTALL_DIR="$RUNNER_TEMP/nitro" sh -c 'curl -fsSL https://nitro-code.web.app/install.sh | sh' >/dev/null
             "$RUNNER_TEMP/nitro/nitro" --version
             echo "$RUNNER_TEMP/nitro" >> "$GITHUB_PATH"
           fi
