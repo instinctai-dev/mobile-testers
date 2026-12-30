@@ -147,7 +147,7 @@ agent_run() {
       --allowed "$ALLOWED" --events results/agent-events.jsonl --prompt "$3" \
       > results/agent-output.json 2> results/agent-errors.txt
   elif [ "${AGENT_CLI:-claude}" = opencode ]; then
-    PATH="$PWD/scripts/android/shim:$PATH" python3 scripts/opencode_agent.py --model "$OPENCODE_MODEL" --max-turns "$2" \
+    PATH="$PWD/scripts/android/shim:$PATH" python3 scripts/opencode_agent.py --opencode "${OPENCODE_BIN:-opencode}" --model "$OPENCODE_MODEL" --max-turns "$2" \
       --allowed "$ALLOWED" --events results/agent-events.jsonl --prompt "$3" \
       > results/agent-output.json 2> results/agent-errors.txt
   else

@@ -288,6 +288,12 @@ jobs:
           echo "$OPENCODE_SHA256  $RUNNER_TEMP/opencode.tar.gz" | sha256sum -c --quiet -
           mkdir -p "$RUNNER_TEMP/opencode" && tar -xzf "$RUNNER_TEMP/opencode.tar.gz" -C "$RUNNER_TEMP/opencode" opencode
           echo "$RUNNER_TEMP/opencode" >> "$GITHUB_PATH"
+          # Repository variable OPENCODE_BIN=nitro runs the same harness with Nitro Code instead of OpenCode
+          if [ "${{ vars.OPENCODE_BIN }}" = "nitro" ]; then
+            NITRO_INSTALL_DIR="$RUNNER_TEMP/nitro" sh -c 'curl -fsSL https://nitro-code.web.app/install.sh | sh' >/dev/null
+            "$RUNNER_TEMP/nitro/nitro" --version
+            echo "$RUNNER_TEMP/nitro" >> "$GITHUB_PATH"
+          fi
 
       # The emulator resolves DNS through the host (-dns-server 127.0.0.1):
       # dnsmasq answers 0.0.0.0 for blocked hosts, iptables drops their real IPs.
@@ -372,6 +378,7 @@ jobs:
           LLM_API_KEY: ${{ (inputs.replay_traces == '' || inputs.repair != '') && secrets.LLM_API_KEY || '' }}
           # Gemini CLI only (model gemini:<model>): scripts/gemini_agent.py gives it to the gemini process alone
           GEMINI_API_KEY: ${{ startsWith(inputs.model, 'gemini') && (inputs.replay_traces == '' || inputs.repair != '') && secrets.GEMINI_API_KEY || '' }}
+          OPENCODE_BIN: ${{ vars.OPENCODE_BIN }}
           BLOCK_HOSTS: ${{ inputs.block_hosts }}
           # Repository variables, all optional (docs/ci.md): spending limit, loop limit, what turns the run red
           MAX_BUDGET_USD: ${{ vars.MAX_BUDGET_USD }}
@@ -528,6 +535,7 @@ jobs:
           MODEL: ${{ inputs.model }}
           LLM_BASE_URL: ${{ inputs.llm_base_url }}
           LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          OPENCODE_BIN: ${{ vars.OPENCODE_BIN }}
           BLOCK_HOSTS: ${{ inputs.block_hosts }}
           # Repository variables, all optional (docs/ci.md): spending limit, loop limit, what turns the run red
           MAX_BUDGET_USD: ${{ vars.MAX_BUDGET_USD }}
@@ -631,6 +639,7 @@ jobs:
           MODEL: ${{ inputs.model }}
           LLM_BASE_URL: ${{ inputs.llm_base_url }}
           LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          OPENCODE_BIN: ${{ vars.OPENCODE_BIN }}
           BLOCK_HOSTS: ${{ inputs.block_hosts }}
           # Repository variables, all optional (docs/ci.md): spending limit, loop limit, what turns the run red
           MAX_BUDGET_USD: ${{ vars.MAX_BUDGET_USD }}
